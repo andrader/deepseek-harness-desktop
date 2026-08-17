@@ -598,9 +598,9 @@ mod tests {
     #[test]
     fn cmd_shim_contains_baked_paths() {
         let content = build_cmd_shim(&sample_app_dir(), &sample_dsh_home());
-        assert!(content.contains(r"C:\Users\test\AppData\Roaming"));
+        assert!(content.contains(&sample_app_dir().to_string_lossy().into_owned()));
         assert!(content.contains("dependencies/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js"));
-        assert!(content.contains(r"C:\Users\test\.dsh"));
+        assert!(content.contains(&sample_dsh_home().to_string_lossy().into_owned()));
         assert!(!content.contains("data/dsh"));
         assert!(content.contains("%*"));
     }
@@ -658,7 +658,7 @@ mod tests {
         let content = build_ps1_shim(&dir, &sample_dsh_home());
         assert!(content.contains(r"o''brien"));
         // dsh_home 同样走 ps1 转义
-        assert!(content.contains(r"C:\Users\test\.dsh"));
+        assert!(content.contains(&sample_dsh_home().to_string_lossy().into_owned()));
     }
 
     #[test]
