@@ -195,9 +195,17 @@ pub fn get_dsh_package_json_path<R: Runtime>(app_handle: &AppHandle<R>) -> PathB
     get_dsh_install_path(app_handle).join(DSH_MANIFEST_RELATIVE)
 }
 
-/// Harness 用户数据目录（$DSH_HOME）
-pub fn get_dsh_data_path(app_handle: &tauri::AppHandle) -> PathBuf {
-    get_base_dir(app_handle).join("data").join(DSH_DATA_DIR_NAME)
+/// Harness 用户数据目录（$DSH_HOME）。
+///
+/// 优先使用用户已有的 `~/.dsh`，这样桌面端与命令行共享登录态、配置和项目数据；
+/// 无法解析 home 目录时才回退到应用数据目录，避免启动失败。
+pub fn get_dsh_data_path<R: Runtime>(_app_handle: &AppHandle<R>) -> PathBuf {
+    if let Some(home_dir) = dirs::home_dir() {
+        return home_dir.join(".dsh");
+    }
+
+    log::warn!("HOME directory unavailable, falling back to app data directory");
+    get_base_dir(_app_handle).join("data").join(DSH_DATA_DIR_NAME)
 }
 
 /// dsh 服务日志文件路径
@@ -285,6 +293,7 @@ pub struct RuntimeInfo {
 }
 
 pub fn runtime_info<R: Runtime>(app: &AppHandle<R>, port: u16) -> RuntimeInfo {
+    let dsh_data_dir = get_dsh_data_path(app).to_string_lossy().into_owned();
     let app_data_dir = app
         .path()
         .app_data_dir()
@@ -296,7 +305,7 @@ pub fn runtime_info<R: Runtime>(app: &AppHandle<R>, port: u16) -> RuntimeInfo {
         dsh_version: get_dsh_version(app),
         node_version: get_active_node_version(),
         service_url: get_dsh_service_url(port),
-        data_dir: app_data_dir.clone(),
+        data_dir: dsh_data_dir,
         log_path: PathBuf::from(&app_data_dir)
             .join("logs")
             .join("dsh-web.log")

@@ -773,6 +773,7 @@ name = "deepseek-harness-desktop"
 version = "0.2.5"
 dependencies = [
  "async-trait",
+ "dirs",
  "flate2",
  "futures-util",
  "log",

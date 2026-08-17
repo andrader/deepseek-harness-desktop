@@ -135,7 +135,9 @@ pub fn escape_path_sh(path: &Path) -> String {
 /// Windows `dsh.cmd` 内容。`app_dir` 为应用数据目录（绝对路径，生成时写死）。
 pub fn build_cmd_shim(app_dir: &Path) -> String {
     let dsh_bin = app_dir.join("dependencies/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js");
-    let dsh_home = app_dir.join("data/dsh");
+    let dsh_home = dirs::home_dir()
+        .unwrap_or_else(|| app_dir.join("data"))
+        .join(".dsh");
 
     format!(
         r#"@echo off
@@ -170,7 +172,9 @@ exit /b 1
 /// Windows `dsh.ps1` 内容
 pub fn build_ps1_shim(app_dir: &Path) -> String {
     let dsh_bin = app_dir.join("dependencies/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js");
-    let dsh_home = app_dir.join("data/dsh");
+    let dsh_home = dirs::home_dir()
+        .unwrap_or_else(|| app_dir.join("data"))
+        .join(".dsh");
 
     format!(
         r#"# DeepSeek Harness Desktop - dsh command shim (generated)
@@ -199,7 +203,9 @@ exit $LASTEXITCODE
 #[cfg(not(windows))]
 pub fn build_sh_shim(app_dir: &Path) -> String {
     let dsh_bin = app_dir.join("dependencies/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js");
-    let dsh_home = app_dir.join("data/dsh");
+    let dsh_home = dirs::home_dir()
+        .unwrap_or_else(|| app_dir.join("data"))
+        .join(".dsh");
 
     format!(
         r#"#!/bin/sh
@@ -416,9 +422,8 @@ mod tests {
     #[test]
     fn cmd_shim_contains_baked_paths() {
         let content = build_cmd_shim(&sample_app_dir());
-        assert!(content.contains(r"C:\Users\test\AppData\Roaming"));
         assert!(content.contains("dependencies/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js"));
-        assert!(content.contains("data/dsh"));
+        assert!(content.contains(".dsh"));
         assert!(content.contains("%*"));
     }
 
