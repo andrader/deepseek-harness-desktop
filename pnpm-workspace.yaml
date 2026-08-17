@@ -4,3 +4,12 @@ trustPolicy: no-downgrade
 
 patchedDependencies:
   bumpp: patches/bumpp.patch
+
+overrides:
+  "undici-types": "6.19.2"
+  "semver": "6.3.0"
+  "valtio-define>react": "18.3.1"
+
+allowBuilds:
+  "@tailwindcss/oxide": true
+  "esbuild": true
